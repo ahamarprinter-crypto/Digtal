@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Digital Calculator</title>
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --panel:#ffffff;
+      --accent:#5b21b6;
+      --muted:#6b7280;
+      --btn:#e6e6ea;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--bg);
+      font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .calc {
+      width:320px;
+      background:var(--panel);
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.12);
+      padding:18px;
+    }
+    .display {
+      background:#f8fafc;
+      border-radius:8px;
+      padding:12px;
+      text-align:right;
+      font-size:28px;
+      color:#111827;
+      min-height:48px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      word-wrap:anywhere;
+    }
+    .small {
+      color:var(--muted);
+      font-size:13px;
+      opacity:0.9;
+    }
+    .keys {
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+    button.key {
+      background:var(--btn);
+      border:0;
+      border-radius:8px;
+      padding:14px 10px;
+      font-size:18px;
+      cursor:pointer;
+      box-shadow:inset 0 -2px 0 rgba(0,0,0,0.03);
+      transition:transform .06s ease, filter .06s;
+    }
+    button.key:active{transform:translateY(1px)}
+    button.op { background:linear-gradient(180deg,var(--accent),#4c1d95); color:white; }
+    button.equal { grid-column: span 2; background:#047857; color:white; }
+    button.zero { grid-column: span 2; }
+    .key:hover{filter:brightness(.98)}
+    @media(max-width:360px){
+      .calc{width:92%}
+      .display{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="calc" role="application" aria-label="Digital Calculator">
+    <div class="display" id="display">
+      <div class="small" id="history">&nbsp;</div>
+      <div id="result">0</div>
+    </div>
+
+    <div class="keys" id="keys">
+      <button class="key" data-action="clear">C</button>
+      <button class="key" data-action="back">⌫</button>
+      <button class="key" data-action="percent">%</button>
+      <button class="key op" data-value="÷">÷</button>
+
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key op" data-value="×">×</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key op" data-value="-">-</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key op" data-value="+">+</button>
+
+      <button class="key zero" data-value="0">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key equal" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const display = document.getElementById('result');
+      const history = document.getElementById('history');
+      const keys = document.getElementById('keys');
+
+      let current = '';    // current entry string
+      let expr = '';       // full expression shown in history (with symbols)
+      let justEvaluated = false;
+
+      function updateDisplay(){
+        display.textContent = current || '0';
+        history.textContent = expr || '\u00A0'; // non-breaking space when emp
